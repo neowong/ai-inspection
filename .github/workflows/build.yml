@@ -98,9 +98,8 @@ jobs:
             src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
 
   build-macos-x64:
-    needs: [build-macos-arm64]
-    if: ${{ always() && (inputs.platform == 'all' || inputs.platform == 'macos-x64') && needs.build-macos-arm64.result != 'failure' && needs.build-macos-arm64.result != 'cancelled' }}
-    runs-on: macos-latest
+    if: inputs.platform == 'all' || inputs.platform == 'macos-x64'
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node.js
@@ -172,7 +171,7 @@ jobs:
 
   publish-release:
     needs: [build-windows, build-macos-arm64, build-macos-x64, build-linux]
-    if: ${{ always() && inputs.publish_release && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    if: ${{ always() && inputs.publish_release && (needs.build-windows.result == 'success' || needs.build-macos-arm64.result == 'success' || needs.build-macos-x64.result == 'success' || needs.build-linux.result == 'success') && needs.build-windows.result != 'failure' && needs.build-macos-arm64.result != 'failure' && needs.build-macos-x64.result != 'failure' && needs.build-linux.result != 'failure' && needs.build-windows.result != 'cancelled' && needs.build-macos-arm64.result != 'cancelled' && needs.build-macos-x64.result != 'cancelled' && needs.build-linux.result != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -183,7 +182,9 @@ jobs:
       - name: Prepare release assets
         run: |
           mkdir -p release-assets
-          find downloaded-artifacts -type f \( -name "*.dmg" -o -name "*.deb" \) -exec cp {} release-assets/ \;
+          if [ -d downloaded-artifacts ]; then
+            find downloaded-artifacts -type f \( -name "*.dmg" -o -name "*.deb" \) -exec cp {} release-assets/ \;
+          fi
 
           if [ -d "downloaded-artifacts/ai-inspection-windows-x64/bundle/nsis" ]; then
             find "downloaded-artifacts/ai-inspection-windows-x64/bundle/nsis" -type f -name "*.exe" -exec cp {} release-assets/ \;
