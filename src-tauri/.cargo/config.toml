@@ -1,0 +1,6 @@
+# BFD linker has a 16-bit export ordinal limit (65535).
+# Our DLL exceeds this (99536 exports), so we use LLD via wrapper.
+# When cross-compiling for x86_64-pc-windows-gnu, point linker to scripts/mingw-lld-wrapper
+# (or set CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=./scripts/mingw-lld-wrapper):
+# [target.x86_64-pc-windows-gnu]
+# linker = "scripts/mingw-lld-wrapper"
