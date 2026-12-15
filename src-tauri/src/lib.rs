@@ -598,8 +598,6 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             startup_log("Tauri setup 完成，窗口即将显示");
             // 加载离线 IP 归属地库：优先 APP_DATA_DIR，兼容 exe_dir 旧文件自动迁移

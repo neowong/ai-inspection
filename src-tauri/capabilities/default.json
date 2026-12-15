@@ -10,8 +10,6 @@
     "core:window:allow-close",
     "shell:default",
     "dialog:allow-save",
-    "dialog:allow-open",
-    "fs:default",
-    "process:default"
+    "dialog:allow-open"
   ]
 }
