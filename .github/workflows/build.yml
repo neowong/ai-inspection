@@ -141,11 +141,8 @@ jobs:
           find downloaded-artifacts -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) -exec cp {} release-assets/ \;
 
           if [ -f "downloaded-artifacts/ai-inspection-windows-x64/ai-inspection.exe" ]; then
-            (
-              cd downloaded-artifacts/ai-inspection-windows-x64
-              zip -j "../../release-assets/ai-inspection-windows-x64.zip" \
-                ai-inspection.exe WebView2Loader.dll
-            )
+            cp "downloaded-artifacts/ai-inspection-windows-x64/ai-inspection.exe" \
+              release-assets/ai-inspection-windows-x64.exe
           fi
 
           if [ -f "downloaded-artifacts/ai-inspection-macos-universal/ai-inspection" ]; then
