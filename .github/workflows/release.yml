@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "发布版本号（如 v3.63.0）"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -33,8 +38,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "AI巡检助手 ${{ github.ref_name }}"
+          tagName: ${{ inputs.tag || github.ref_name }}
+          releaseName: "AI巡检助手 ${{ inputs.tag || github.ref_name }}"
           releaseBody: "详见本次 Release 说明"
           releaseDraft: false
           prerelease: false
@@ -64,8 +69,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "AI巡检助手 ${{ github.ref_name }}"
+          tagName: ${{ inputs.tag || github.ref_name }}
+          releaseName: "AI巡检助手 ${{ inputs.tag || github.ref_name }}"
           releaseBody: "详见本次 Release 说明"
           releaseDraft: false
           prerelease: false
@@ -98,8 +103,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "AI巡检助手 ${{ github.ref_name }}"
+          tagName: ${{ inputs.tag || github.ref_name }}
+          releaseName: "AI巡检助手 ${{ inputs.tag || github.ref_name }}"
           releaseBody: "详见本次 Release 说明"
           releaseDraft: false
           prerelease: false
