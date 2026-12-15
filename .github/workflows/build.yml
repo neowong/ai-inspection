@@ -13,6 +13,19 @@ on:
           - windows
           - macos
           - linux
+      publish_release:
+        description: "编译完成后自动发布 GitHub Release"
+        required: true
+        default: true
+        type: boolean
+      tag:
+        description: "Release 版本标签（留空则自动使用 package.json 版本号，如 v3.63.0）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -111,3 +124,55 @@ jobs:
           path: |
             src-tauri/target/release/ai-inspection
             src-tauri/target/release/bundle/deb/*.deb
+
+  publish-release:
+    needs: [build-windows, build-macos, build-linux]
+    if: ${{ always() && inputs.publish_release && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-artifacts
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          find downloaded-artifacts -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) -exec cp {} release-assets/ \;
+
+          if [ -f "downloaded-artifacts/ai-inspection-windows-x64/ai-inspection.exe" ]; then
+            (
+              cd downloaded-artifacts/ai-inspection-windows-x64
+              zip -j "../../release-assets/ai-inspection-windows-x64.zip" \
+                ai-inspection.exe WebView2Loader.dll
+            )
+          fi
+
+          if [ -f "downloaded-artifacts/ai-inspection-macos-universal/ai-inspection" ]; then
+            cp "downloaded-artifacts/ai-inspection-macos-universal/ai-inspection" \
+              release-assets/ai-inspection-macos-universal
+          fi
+
+          if [ -f "downloaded-artifacts/ai-inspection-linux-x64/ai-inspection" ]; then
+            cp "downloaded-artifacts/ai-inspection-linux-x64/ai-inspection" \
+              release-assets/ai-inspection-linux-x64
+          fi
+
+          ls -lh release-assets/
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="v$(node -p "require('./package.json').version")"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --target "${{ github.sha }}" \
+              --title "AI巡检助手 $TAG" \
+              --notes "由 GitHub Actions 自动编译发布"
+          fi
